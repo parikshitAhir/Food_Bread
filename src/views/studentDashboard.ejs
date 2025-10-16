@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <style>
+        #createForm{display:none;border:1px solid #ccc;padding:10px;margin-bottom:20px;}
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+    </style>
+    <script>
+        function toggleForm(){
+            const form = document.getElementById('createForm');
+            form.style.display = form.style.display==='none'?'block':'none';
+        }
+    </script>
+    </head>
+<body>
+<h2>Student Management</h2>
+<div>
+  <span>Welcome <%= email %></span> | <a href="/logout">Logout</a>
+  </div>
+
+<button onclick="toggleForm()">Create Student</button>
+
+<!-- Create Student Form -->
+<div id="createForm">
+    <form action="/student/create" method="POST" enctype="multipart/form-data">
+        <input type="text" name="name" placeholder="Name" required><br>
+        <input type="text" name="parent_number" placeholder="Parent Number" required><br>
+        <input type="text" name="address" placeholder="Address"><br>
+        <input type="text" name="std" placeholder="STD"><br>
+        <select name="school_id">
+            <% schools.forEach(s=>{ %>
+                <option value="<%= s.id %>"><%= s.name %></option>
+            <% }) %>
+        </select><br>
+        <input type="date" name="dob" placeholder="DOB"><br>
+        <input type="file" name="photo"><br>
+        <select name="status">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+        </select><br>
+        <button type="submit">Create</button>
+    </form>
+  </div>
+
+<!-- Search & Filter -->
+<form method="GET" action="/students">
+    <input type="text" name="search" placeholder="Search" value="<%= search %>">
+    <input type="text" name="std" placeholder="STD" value="<%= std %>">
+    <button>Filter</button>
+  </form>
+
+<!-- Student List -->
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Parent Number</th>
+        <th>Address</th>
+        <th>STD</th>
+        <th>School</th>
+        <th>DOB</th>
+        <th>Status</th>
+        <th>Photo</th>
+        <th>Actions</th>
+    </tr>
+    <% students.forEach(s=>{ %>
+        <tr>
+            <td><%= s.name %></td>
+            <td><%= s.parent_number %></td>
+            <td><%= s.address %></td>
+            <td><%= s.std %></td>
+            <td><%= s.school_name %></td>
+            <td><%= s.dob ? new Date(s.dob).toISOString().slice(0,10) : '' %></td>
+            <td><%= s.status %></td>
+            <td>
+                <% if(s.photo){ %>
+                    <img src="/uploads/<%= s.photo %>" width="50">
+                <% } %>
+            </td>
+            <td>
+                <a href="/student/delete/<%= s.id %>" onclick="return confirm('Are you sure?')">Delete</a>
+                <a href="/student/edit/<%= s.id %>">Edit</a>
+            </td>
+        </tr>
+    <% }) %>
+  </table>
+
+<!-- Pagination -->
+<div>
+    <% for(let i=1;i<=pages;i++){ %>
+        <a href="/students?page=<%= i %>&search=<%= search %>&std=<%= std %>"><%= i %></a>
+    <% } %>
+  </div>
+
+  </body>
+  </html>
+
